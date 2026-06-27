@@ -2,7 +2,7 @@
 // there so each block reads at a glance as "the GPU one" or "the RAM
 // one" rather than every card looking identical apart from its label.
 
-import type { ComponentCategoryKey } from "@/lib/pcbuild/types";
+import type { ComponentCategoryKey } from "@/legacy/lib/pcbuild/types";
 
 const STROKE = { stroke: "currentColor", strokeWidth: 1.4, fill: "none" } as const;
 

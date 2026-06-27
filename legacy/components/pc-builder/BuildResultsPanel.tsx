@@ -3,8 +3,8 @@
 // clicked, and lets them swap the auto-picked (cheapest) listing for a
 // different one - a different store, a higher-warranty option, etc.
 
-import { formatPrice } from "@/lib/format";
-import type { Product, SearchResponse } from "@/lib/types";
+import { formatPrice } from "@/legacy/lib/format";
+import type { Product, SearchResponse } from "@/legacy/lib/types";
 import { StockBadge } from "../StockBadge";
 
 interface BuildResultsPanelProps {

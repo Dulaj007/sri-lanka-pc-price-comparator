@@ -25,7 +25,7 @@ export interface SiteStatus {
   error?: string; // human-readable reason, only set when ok is false
 }
 
-// The full response returned by /api/search.
+// The full response returned by /api/legacy.
 export interface SearchResponse {
   query: string;
   results: Product[]; // merged results from every site, sorted by price ascending

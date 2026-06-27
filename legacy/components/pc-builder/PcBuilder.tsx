@@ -16,7 +16,7 @@
 // render as a plain vertical list instead, with an ordinary button at
 // the bottom - same state, same handlers, just a different container.
 // None of that changes how the search itself works: each block still
-// becomes its own call to the existing /api/search endpoint, the same
+// becomes its own call to the existing /api/legacy endpoint, the same
 // one the quick search box uses, run one after another with results
 // kept separate per category instead of merged into one list.
 
@@ -32,23 +32,23 @@ import {
   STORAGE_OPTIONS,
   getMotherboardOptions,
   getRamOptions,
-} from "@/lib/pcbuild/catalog";
-import { ESTIMATED_NODE_HEIGHT, ESTIMATED_NODE_WIDTH, getDefaultPositions } from "@/lib/pcbuild/layout";
+} from "@/legacy/lib/pcbuild/catalog";
+import { ESTIMATED_NODE_HEIGHT, ESTIMATED_NODE_WIDTH, getDefaultPositions } from "@/legacy/lib/pcbuild/layout";
 import {
   bestValueInStockStrategy,
   bestWarrantyInStockStrategy,
   cheapestOverallStrategy,
   premiumInStockStrategy,
-} from "@/lib/pcbuild/strategy";
+} from "@/legacy/lib/pcbuild/strategy";
 import type {
   BuildSearchResults,
   BuildSelections,
   ChosenListings,
   ComponentCategoryKey,
   ComponentOption,
-} from "@/lib/pcbuild/types";
-import { downloadJson, formatPrice } from "@/lib/format";
-import type { Product, SearchResponse } from "@/lib/types";
+} from "@/legacy/lib/pcbuild/types";
+import { downloadJson, formatPrice } from "@/legacy/lib/format";
+import type { Product, SearchResponse } from "@/legacy/lib/types";
 import { ComponentBlock } from "./ComponentBlock";
 import { BuildResultsPanel } from "./BuildResultsPanel";
 import { DraggableNode } from "./DraggableNode";
@@ -318,7 +318,7 @@ export function PcBuilder() {
       if (!option.searchTerm) continue;
 
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(option.searchTerm)}`);
+        const res = await fetch(`/api/legacy?q=${encodeURIComponent(option.searchTerm)}`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as SearchResponse;
 
