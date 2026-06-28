@@ -39,9 +39,3 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-
-# local cache — grows with every search, no need to commit it
-/data/cache.json
-
-# dev server logs
-*.log
