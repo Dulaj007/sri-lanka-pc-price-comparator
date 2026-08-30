@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-import { searchedShops } from "./shops";
+import { findById, relevant } from "./parts";
+import { searchedShops, Shop } from "./shops";
+import { searchStore } from "./storeApi";
 import type { ShopResult } from "./types";
 
 /**
@@ -17,7 +19,18 @@ const asked = new Set<string>();
 const wanted = new Set<string>();
 const queues = new Map<string, Promise<void>>();
 
-async function load(shop: string, key: string): Promise<ShopResult> {
+/** Works without our server, which some shops do not answer. */
+async function askStore({ host, openStore }: Shop, key: string): Promise<ShopResult> {
+  const query = key.startsWith("q:") ? key.slice(2) : (findById(key)?.query ?? "");
+  const listings = await searchStore(host, openStore!, query, async (url) => {
+    const response = await fetch(url, { credentials: "omit", signal: AbortSignal.timeout(12_000) });
+    if (!response.ok) throw new Error(`${response.status}`);
+    return response.json();
+  });
+  return { shop: host, ok: true, listings: relevant(key, listings), checkedAt: new Date().toISOString() };
+}
+
+async function askServer(shop: string, key: string): Promise<ShopResult> {
   const query: Record<string, string> = key.startsWith("q:") ? { q: key.slice(2) } : { part: key };
   try {
     const response = await fetch(`/api/search?${new URLSearchParams({ ...query, shop })}`);
@@ -30,7 +43,8 @@ async function load(shop: string, key: string): Promise<ShopResult> {
 
 /** Every shop gets one question at a time, but the shops do not wait for each other. */
 function ask(key: string) {
-  for (const { host } of searchedShops) {
+  for (const shop of searchedShops) {
+    const { host } = shop;
     const id = `${host} ${key}`;
     if (asked.has(id)) continue;
     asked.add(id);
@@ -39,8 +53,10 @@ function ask(key: string) {
         asked.delete(id); // Changed in the meantime
         return;
       }
-      const result = await load(host, key);
-      if (!result.ok) asked.delete(id); // May be tried again later
+      const result = shop.openStore
+        ? await askStore(shop, key).catch(() => askServer(host, key))
+        : await askServer(host, key);
+      if (!result.ok && !result.refused) asked.delete(id); // May be tried again later
       const known = [...(answers[key] ?? []).filter(({ shop }) => shop !== host), result];
       // Always the same order, so equal prices do not lead to another pick each time
       answers = { ...answers, [key]: known.sort((a, b) => order.indexOf(a.shop) - order.indexOf(b.shop)) };
@@ -73,7 +89,7 @@ export const isDone = (results: ShopResult[] | undefined) => results?.length ===
 
 /** Asks the shops again that could not answer. */
 export function retry(key: string) {
-  answers = { ...answers, [key]: (answers[key] ?? []).filter(({ ok }) => ok) };
+  answers = { ...answers, [key]: (answers[key] ?? []).filter(({ ok, refused }) => ok || refused) };
   listeners.forEach((listener) => listener());
   ask(key);
 }

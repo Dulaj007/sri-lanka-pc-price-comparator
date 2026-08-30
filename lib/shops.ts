@@ -1,3 +1,5 @@
+import type { StorePages } from "./storeApi";
+
 export interface Shop {
   host: string;
   name: string;
@@ -5,12 +7,14 @@ export interface Shop {
   searchUrl: (query: string) => string;
   /** The shop does not allow automated searches, so it is only linked. */
   linkOnly?: boolean;
+  /** The product API may be used by other websites, so the browser of the visitor asks it directly. */
+  openStore?: StorePages;
 }
 
 const encode = encodeURIComponent;
 
 export const shops: Shop[] = [
-  { host: "pcbuilders.lk", name: "PC Builders", searchUrl: (q) => `https://pcbuilders.lk/?s=${encode(q)}&post_type=product` },
+  { host: "pcbuilders.lk", name: "PC Builders", searchUrl: (q) => `https://pcbuilders.lk/?s=${encode(q)}&post_type=product`, openStore: { pages: 3 } },
   { host: "techzone.lk", name: "TechZone", searchUrl: (q) => `https://techzone.lk/?s=${encode(q)}&post_type=product` },
   { host: "gamestreet.lk", name: "Game Street", searchUrl: (q) => `https://gamestreet.lk/search.php?searchText=${encode(q)}` },
   { host: "mdcomputers.lk", name: "MD Computers", searchUrl: (q) => `https://mdcomputers.lk/?s=${encode(q)}&post_type=product` },
