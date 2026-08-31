@@ -2,8 +2,8 @@
 
 [![CI](https://github.com/Dulaj007/sri-lanka-pc-price-comparator/actions/workflows/ci.yml/badge.svg)](https://github.com/Dulaj007/sri-lanka-pc-price-comparator/actions/workflows/ci.yml)
 
-Plug the parts of a PC into a circuit board and see what they cost today. The site asks six Sri Lankan online shops at
-the same time, only offers parts that fit together, and adds everything up.
+Plug the parts of a PC into a circuit board and see what they cost today. The site asks Sri Lankan online shops at the
+same time, only offers parts that fit together, and adds everything up.
 
 **[Open the site](https://sri-lanka-pc-price-comparator.vercel.app)** · [How it works](https://sri-lanka-pc-price-comparator.vercel.app/docs)
 
@@ -37,6 +37,10 @@ On phones the board turns into a list, and the total stays in view:
 | [PC Builders](https://pcbuilders.lk), [MD Computers](https://mdcomputers.lk) | Public product interface of WooCommerce |
 | [TechZone](https://techzone.lk), [Game Street](https://gamestreet.lk), [Nanotek](https://www.nanotek.lk), [Barclays](https://www.barclays.lk) | Search page |
 | [Chama Computers](https://www.chamacomputers.lk) | Linked only, because its `robots.txt` does not allow automated searches |
+
+TechZone, Game Street and MD Computers block all data centres, so the hosted site cannot read them and links to their
+search instead. If you run the project on your own computer in Sri Lanka, all six shops answer. PC Builders lets other
+websites use its product interface, so the browser of the visitor asks it directly.
 
 The site follows the `robots.txt` of every shop, including waiting times. It says openly who is asking, sends one
 request at a time to a shop, and keeps answers for 30 minutes.
@@ -85,7 +89,7 @@ asked. A listing looks like this:
 }
 ```
 
-`inStock` is `null` if the shop does not say.
+`inStock` is `null` if the shop does not say. A shop that does not answer has `"ok": false` and an `error`.
 
 ## How the code is organized
 
