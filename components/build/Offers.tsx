@@ -36,7 +36,7 @@ export function Offers({ part, options, option, listings, results, waiting, pick
             {groups.length > 1 && <h3 className="mb-1.5 text-[0.8125rem] font-semibold text-soft">{group}</h3>}
             <div className="flex flex-wrap gap-1.5">
               {options.filter((entry) => entry.group === group).map(({ id, label }) => (
-                <button key={id} onClick={() => onChoose(id)} className="rounded-lg border border-line bg-tint px-3 py-2 text-left text-sm font-medium hover:border-ink hover:bg-marker">
+                <button key={id} onClick={() => onChoose(id)} className="rounded-lg border border-line bg-tint px-3 py-2 text-left text-sm font-medium hover:border-ink hover:bg-marker hover:text-chip">
                   {label}
                 </button>
               ))}

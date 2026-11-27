@@ -17,8 +17,8 @@ export default function About() {
         <ul className="grid gap-2 sm:grid-cols-2 [&_li]:mt-0">
           {shops.map(({ host, name, linkOnly }) => (
             <li key={host}>
-              <a href={`https://${host}`} target="_blank" rel="noopener noreferrer" className="flex items-baseline justify-between gap-3 rounded-xl bg-sheet px-4 py-3 no-underline! hover:bg-marker">
-                {name} <span className="text-sm font-normal text-soft">{linkOnly ? "linked only" : host}</span>
+              <a href={`https://${host}`} target="_blank" rel="noopener noreferrer" className="group flex items-baseline justify-between gap-3 rounded-xl bg-sheet px-4 py-3 no-underline! hover:bg-marker hover:text-chip">
+                {name} <span className="text-sm font-normal text-soft group-hover:text-chip">{linkOnly ? "linked only" : host}</span>
               </a>
             </li>
           ))}

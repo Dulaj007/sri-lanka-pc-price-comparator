@@ -71,7 +71,7 @@ export function BuildList({ selections, picks, offers, strategy, hints, onStrate
       </div>
 
       {hints.map(({ part, text }) => (
-        <button key={text} onClick={() => onOpen(part)} className="mt-3 flex w-full items-center gap-3 rounded-xl bg-marker px-4 py-3 text-left text-sm font-medium">
+        <button key={text} onClick={() => onOpen(part)} className="mt-3 flex w-full items-center gap-3 rounded-xl bg-marker px-4 py-3 text-left text-sm font-medium text-chip">
           <TriangleAlert size={18} className="shrink-0" aria-hidden />
           <span className="flex-1">{text}</span>
           <span className="shrink-0 font-bold underline">{partNames[part]}</span>
