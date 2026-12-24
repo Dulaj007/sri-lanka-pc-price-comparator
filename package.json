@@ -1,12 +1,13 @@
 {
-  "name": "sri-lanka-pc-components-price-scraper",
+  "name": "sri-lanka-pc-price-comparator",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "cheerio": "^1.2.0",
