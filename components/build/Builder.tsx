@@ -92,7 +92,7 @@ export function Builder() {
             Build a PC at today&apos;s prices
           </h1>
           <p className="mt-2 max-w-xl text-soft">
-            Plug in the parts you want. Six Sri Lankan shops are asked right away, and only parts that fit together are offered.
+            Plug in the parts you want. Sri Lankan shops are asked right away, and only parts that fit together are offered.
           </p>
         </div>
         <div className="lg:max-w-[25rem] xl:w-[400px] xl:shrink-0">

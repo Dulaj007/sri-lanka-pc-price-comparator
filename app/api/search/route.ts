@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { findById } from "@/lib/parts";
-import { SearchRequest, searchShop } from "@/lib/search";
+import { searchShop } from "@/lib/search";
 import { searchedShops } from "@/lib/shops";
 
 export const maxDuration = 45; // A shop with a long crawl delay can need a while
@@ -23,12 +23,11 @@ export async function GET({ nextUrl }: NextRequest) {
   }
   if (shop && !searchedShops.some(({ host }) => host === shop)) return refuse("This shop is not known.");
 
-  const request: SearchRequest = part ? { part } : { query };
   const asked = shop ? [shop] : searchedShops.map(({ host }) => host);
-  const results = await Promise.all(asked.map((host) => searchShop(host, request)));
+  const results = await Promise.all(asked.map((host) => searchShop(host, part ?? `q:${query}`)));
 
   // Good answers may be shared between visitors. Failed ones should be tried again
-  const allOk = results.every(({ ok }) => ok);
+  const allOk = results.every(({ ok, refused }) => ok || refused);
   return NextResponse.json(shop ? results[0] : { shops: results }, {
     headers: { "Cache-Control": allOk ? "public, s-maxage=900, stale-while-revalidate=3600" : "no-store" },
   });

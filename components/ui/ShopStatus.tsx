@@ -14,10 +14,11 @@ interface Props {
 
 /** Which shops have answered, with how many offers, and which one has to be checked by hand. */
 export function ShopStatus({ prices, words, results = [] }: Props) {
-  const failed = results.some(({ ok }) => !ok);
+  const failed = results.some(({ ok, refused }) => !ok && !refused);
+  const refusing = results.filter(({ refused }) => refused).map(({ shop }) => shop);
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
-      {searchedShops.map(({ host, name }) => {
+      {searchedShops.filter(({ host }) => !refusing.includes(host)).map(({ host, name }) => {
         const result = results.find(({ shop }) => shop === host);
         return (
           <span
@@ -33,16 +34,16 @@ export function ShopStatus({ prices, words, results = [] }: Props) {
           </span>
         );
       })}
-      {shops.filter(({ linkOnly }) => linkOnly).map(({ host, name, searchUrl }) => (
+      {shops.filter(({ host, linkOnly }) => linkOnly || refusing.includes(host)).map(({ host, name, searchUrl, linkOnly }) => (
         <a
           key={host}
           href={searchUrl(words)}
           target="_blank"
           rel="noopener noreferrer"
-          title="This shop does not allow automated searches"
+          title={linkOnly ? "This shop does not allow automated searches" : "This shop does not answer our server"}
           className="flex items-center gap-1 rounded-full border border-dashed border-soft/60 px-2 py-1 text-soft hover:border-ink hover:text-ink"
         >
-          {name}: look there <ArrowUpRight size={12} aria-hidden />
+          Look at {name} <ArrowUpRight size={12} aria-hidden />
         </a>
       ))}
       {failed && (

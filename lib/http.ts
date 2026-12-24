@@ -9,7 +9,11 @@ const SPACING = 1_000; // Milliseconds between two requests to the same shop, un
 const ROBOTS_AGE = 6 * 60 * 60 * 1000;
 
 /** An error with a text that visitors can read. */
-export class ShopError extends Error {}
+export class ShopError extends Error {
+  constructor(message: string, readonly refused = false) {
+    super(message);
+  }
+}
 
 const nextFree = new Map<string, number>();
 const robots = new Map<string, { at: number; rules: Promise<RobotsRules> }>();
@@ -39,7 +43,7 @@ export async function fetchText(url: string, init?: RequestInit): Promise<string
   const { origin, host } = new URL(url);
   try {
     const rules = await getRobots(origin);
-    if (!isAllowed(rules, url)) throw new ShopError("Does not allow automated searches");
+    if (!isAllowed(rules, url)) throw new ShopError("Does not allow automated searches", true);
 
     await waitForTurn(host, Math.max(SPACING, rules.crawlDelay * 1000));
     const response = await fetch(url, {
@@ -47,6 +51,8 @@ export async function fetchText(url: string, init?: RequestInit): Promise<string
       headers: { "User-Agent": USER_AGENT, ...init?.headers },
       signal: AbortSignal.timeout(TIMEOUT),
     });
+    // Several shops block all data centres. That is their choice, so the site links to them instead
+    if (response.status === 401 || response.status === 403) throw new ShopError("Does not answer this server", true);
     if (!response.ok) throw new ShopError(`Answered with error ${response.status}`);
     return await response.text();
   } catch (error) {

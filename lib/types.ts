@@ -34,4 +34,5 @@ export interface ShopResult {
   listings: Listing[];
   checkedAt: string;
   error?: string; // Written for visitors
+  refused?: boolean; // The shop does not answer servers. Trying again does not help
 }

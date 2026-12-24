@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function About() {
   return (
-    <Article title="About" intro="Finding the price of a PC in Sri Lanka usually means six open tabs and a notebook. This site does that part.">
+    <Article title="About" intro="Finding the price of a PC in Sri Lanka usually means seven open tabs and a notebook. This site does that part.">
       <Section title="Shops">
         <ul className="grid gap-2 sm:grid-cols-2 [&_li]:mt-0">
           {shops.map(({ host, name, linkOnly }) => (
@@ -23,7 +23,7 @@ export default function About() {
             </li>
           ))}
         </ul>
-        <p>Chama Computers does not allow automated searches, so the site only links to its own search. Is your shop missing? Open an issue on <a href="https://github.com/Dulaj007/sri-lanka-pc-price-comparator/issues">GitHub</a>.</p>
+        <p>Chama Computers does not allow automated searches, so the site only links to its own search. TechZone, Game Street and MD Computers do not answer requests from data centres. When that happens, you see a link to their search with the right words. Is your shop missing? Open an issue on <a href="https://github.com/Dulaj007/sri-lanka-pc-price-comparator/issues">GitHub</a>.</p>
       </Section>
 
       <Section title="How the shops are treated">

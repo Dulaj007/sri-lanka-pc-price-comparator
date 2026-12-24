@@ -58,7 +58,7 @@ export function Offers({ part, options, option, listings, results, waiting, pick
       </div>
 
       {listings.length === 0 && !waiting && (
-        <p className="p-5 text-sm text-soft">No shop lists this part new at the moment. Choose a similar one, or look at the shop above that can only be searched by hand.</p>
+        <p className="p-5 text-sm text-soft">No shop lists this part new at the moment. Choose a similar one, or look at the shops above that can only be searched by hand.</p>
       )}
       <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
         {listings.map((listing) => (

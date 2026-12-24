@@ -188,6 +188,13 @@ export const findOption = (key: PartKey, id: string | undefined) => options[key]
 /** Ids are unique across all parts, except for the two drives, which share theirs. */
 export const findById = (id: string) => Object.values(options).flat().find((option) => option.id === id);
 
+/** Picks the listings that were really asked for, each one once. `key` is the id of a part, or "q:" and a free text. */
+export function relevant(key: string, listings: Listing[]): Listing[] {
+  const accepts = key.startsWith("q:") ? ({ title }: Listing) => matchesQuery(key.slice(2), title) : findById(key)?.accepts;
+  const unique = new Map(listings.filter((listing) => accepts?.(listing)).map((listing) => [listing.url, listing]));
+  return [...unique.values()].sort((a, b) => a.price - b.price);
+}
+
 /** What a visitor probably looks for, so laptops do not come first when somebody types "rtx 5060". */
 export function expectedKind(query: string): Kind | null {
   const kind = readKind(query);

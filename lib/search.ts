@@ -1,7 +1,7 @@
 import { unstable_cache } from "next/cache";
 
 import { ShopError } from "./http";
-import { findById, matchesQuery } from "./parts";
+import { findById, relevant } from "./parts";
 import { scrapers } from "./scrapers";
 import type { Listing, ShopResult } from "./types";
 
@@ -21,17 +21,12 @@ const askShop = unstable_cache(
   { revalidate: MAX_AGE },
 );
 
-export type SearchRequest = { query: string } | { part: string };
-
-/** Listings of one shop for a free text, or for a part of the builder. */
-export async function searchShop(shop: string, request: SearchRequest): Promise<ShopResult> {
-  const option = "part" in request ? findById(request.part) : undefined;
-  const query = "query" in request ? request.query : (option?.query ?? "");
-  const accepts = option ? option.accepts : ({ title }: Listing) => matchesQuery(query, title);
+/** Listings of one shop. `key` is the id of a part, or "q:" and a free text. */
+export async function searchShop(shop: string, key: string): Promise<ShopResult> {
+  const query = key.startsWith("q:") ? key.slice(2) : (findById(key)?.query ?? "");
   try {
     const { listings, checkedAt } = await askShop(shop, query.toLowerCase());
-    const unique = new Map(listings.filter(accepts).map((listing) => [listing.url, listing]));
-    return { shop, ok: true, listings: [...unique.values()].sort((a, b) => a.price - b.price), checkedAt };
+    return { shop, ok: true, listings: relevant(key, listings), checkedAt };
   } catch (error) {
     if (!(error instanceof ShopError)) console.error(`${shop} failed for "${query}"`, error);
     return {
@@ -40,6 +35,7 @@ export async function searchShop(shop: string, request: SearchRequest): Promise<
       listings: [],
       checkedAt: new Date().toISOString(),
       error: error instanceof ShopError ? error.message : "Could not be read",
+      ...(error instanceof ShopError && error.refused ? { refused: true } : {}),
     };
   }
 }
