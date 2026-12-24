@@ -1,85 +1,56 @@
-// Shared fetch helpers. Every scraper goes through fetchHtml() so we get
-// a consistent User-Agent, a request timeout, and per-host rate limiting
-// "for free" instead of every scraper reimplementing it.
+import { isAllowed, parseRobots, RobotsRules } from "./robots";
 
-// Identifies this project honestly to the sites it talks to, per the
-// "scraping etiquette" requirements.
-export const USER_AGENT =
-  "sri-lanka-pc-price-comparator/0.1 (portfolio project; educational, non-commercial price comparison)";
+/** Tells the shops who is asking. */
+const USER_AGENT =
+  "sri-lanka-pc-price-comparator/2.0 (+https://github.com/Dulaj007/sri-lanka-pc-price-comparator; price comparison, not commercial)";
 
-const REQUEST_TIMEOUT_MS = 10_000;
-const DEFAULT_DELAY_BETWEEN_REQUESTS_MS = 1500;
+const TIMEOUT = 12_000;
+const SPACING = 1_000; // Milliseconds between two requests to the same shop, unless it asks for more
+const ROBOTS_AGE = 6 * 60 * 60 * 1000;
 
-// A few sites publish a longer "Crawl-delay" in their robots.txt. We honour
-// those specifically instead of using the default for every host.
-const CRAWL_DELAY_OVERRIDES_MS: Record<string, number> = {
-  "techzone.lk": 3000,
-  "www.nanotek.lk": 20000,
-  "nanotek.lk": 20000,
-};
+/** An error with a text that visitors can read. */
+export class ShopError extends Error {}
 
-// Last request time per hostname, so repeated requests to the same site
-// (e.g. a scraper that needs more than one page) are spaced out even
-// though all scrapers run concurrently against *different* hosts.
-const lastRequestAt = new Map<string, number>();
+const nextFree = new Map<string, number>();
+const robots = new Map<string, { at: number; rules: Promise<RobotsRules> }>();
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/** Requests to one shop wait in line, also when they start at the same moment. */
+async function waitForTurn(host: string, spacing: number) {
+  const now = Date.now();
+  const start = Math.max(now, nextFree.get(host) ?? 0);
+  nextFree.set(host, start + spacing);
+  if (start > now) await new Promise((resolve) => setTimeout(resolve, start - now));
 }
 
-async function throttle(hostname: string): Promise<void> {
-  const delay = CRAWL_DELAY_OVERRIDES_MS[hostname] ?? DEFAULT_DELAY_BETWEEN_REQUESTS_MS;
-  const last = lastRequestAt.get(hostname) ?? 0;
-  const wait = last + delay - Date.now();
-  if (wait > 0) await sleep(wait);
-  lastRequestAt.set(hostname, Date.now());
+function getRobots(origin: string): Promise<RobotsRules> {
+  const known = robots.get(origin);
+  if (known && Date.now() - known.at < ROBOTS_AGE) return known.rules;
+
+  const rules = fetch(`${origin}/robots.txt`, { headers: { "User-Agent": USER_AGENT }, signal: AbortSignal.timeout(TIMEOUT) }).then(
+    async (response) => parseRobots(response.ok ? await response.text() : ""),
+  );
+  robots.set(origin, { at: Date.now(), rules });
+  rules.catch(() => robots.delete(origin)); // Try again next time
+  return rules;
 }
 
-// Shared by fetchHtml() and postForm() below: applies our User-Agent, a
-// timeout, and per-host throttling, then returns the response body as
-// text. Throws on network errors, timeouts, or non-2xx responses -
-// scrapers catch this and report the site as failed without taking down
-// the whole search.
-async function request(url: string, init?: RequestInit): Promise<string> {
-  const hostname = new URL(url).hostname;
-  await throttle(hostname);
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
+/** Loads a page of a shop as text, if its robots.txt allows that. */
+export async function fetchText(url: string, init?: RequestInit): Promise<string> {
+  const { origin, host } = new URL(url);
   try {
-    const res = await fetch(url, {
+    const rules = await getRobots(origin);
+    if (!isAllowed(rules, url)) throw new ShopError("Does not allow automated searches");
+
+    await waitForTurn(host, Math.max(SPACING, rules.crawlDelay * 1000));
+    const response = await fetch(url, {
       ...init,
       headers: { "User-Agent": USER_AGENT, ...init?.headers },
-      signal: controller.signal,
+      signal: AbortSignal.timeout(TIMEOUT),
     });
-
-    if (!res.ok) {
-      throw new Error(`${url} responded with HTTP ${res.status}`);
-    }
-
-    return await res.text();
-  } finally {
-    clearTimeout(timeout);
+    if (!response.ok) throw new ShopError(`Answered with error ${response.status}`);
+    return await response.text();
+  } catch (error) {
+    if (error instanceof ShopError) throw error;
+    throw new ShopError((error as Error).name === "TimeoutError" ? "Took too long to answer" : "Could not be reached");
   }
-}
-
-// Fetches a URL as text. Used by scrapers that expose search results via
-// a plain GET request with a query string.
-export async function fetchHtml(url: string): Promise<string> {
-  return request(url);
-}
-
-// Submits a classic HTML form (application/x-www-form-urlencoded) via
-// POST. Used by sites whose search only works as a form submission rather
-// than a GET with query parameters (e.g. barclays.lk).
-export async function postForm(
-  url: string,
-  fields: Record<string, string>,
-): Promise<string> {
-  return request(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams(fields).toString(),
-  });
 }

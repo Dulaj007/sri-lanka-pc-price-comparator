@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/format";
+import { formatPrice } from "@/legacy/lib/format";
 
 type StrategyVariant = "default" | "recommended" | "warranty" | "premium";
 

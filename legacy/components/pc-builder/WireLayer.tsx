@@ -7,8 +7,8 @@
 // travelling along it, end to end, to read as "data moving through this
 // connection right now."
 
-import type { NodePosition } from "@/lib/pcbuild/layout";
-import type { ComponentCategoryKey } from "@/lib/pcbuild/types";
+import type { NodePosition } from "@/legacy/lib/pcbuild/layout";
+import type { ComponentCategoryKey } from "@/legacy/lib/pcbuild/types";
 
 interface Wire {
   key: ComponentCategoryKey;

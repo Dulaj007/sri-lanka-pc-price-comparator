@@ -8,8 +8,8 @@
 
 import { useEffect, useState } from "react";
 
-import { downloadJson, formatPrice, slugify } from "@/lib/format";
-import type { Product, SearchResponse } from "@/lib/types";
+import { downloadJson, formatPrice, slugify } from "@/legacy/lib/format";
+import type { Product, SearchResponse } from "@/legacy/lib/types";
 import { StockBadge } from "./StockBadge";
 
 function PriceCard({ label, product }: { label: string; product: Product }) {
@@ -37,7 +37,7 @@ export function QuickSearch({ initialQuery = "" }: { initialQuery?: string }) {
     setResults(null);
 
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
+      const res = await fetch(`/api/legacy?q=${encodeURIComponent(q)}`);
       if (!res.ok) throw new Error(`Server responded with HTTP ${res.status}`);
       const data = (await res.json()) as SearchResponse;
       setResults(data);

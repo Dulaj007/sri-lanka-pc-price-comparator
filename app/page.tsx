@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { PcBuilder } from "@/components/pc-builder/PcBuilder";
+import { PcBuilder } from "@/legacy/components/pc-builder/PcBuilder";
 
 export const metadata: Metadata = {
   title: "Build a PC & Compare Live Prices",

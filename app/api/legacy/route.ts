@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { readCachedResults, writeCachedResults } from "@/lib/cache";
-import { scrapers } from "@/lib/scrapers";
-import type { Product, SearchResponse, SiteStatus } from "@/lib/types";
+import { readCachedResults, writeCachedResults } from "@/legacy/lib/cache";
+import { scrapers } from "@/legacy/lib/scrapers";
+import type { Product, SearchResponse, SiteStatus } from "@/legacy/lib/types";
 
 // Tell Vercel this route needs the full 10-second window (Hobby plan max).
 // Without this, Vercel may apply a shorter default.
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
 
   if (!query) {
     return NextResponse.json(
-      { error: "Missing search query. Use /api/search?q=<part name>" },
+      { error: "Missing search query. Use /api/legacy?q=<part name>" },
       { status: 400 },
     );
   }

@@ -6,9 +6,9 @@
 // component only renders content, it doesn't own any pointer handling
 // itself.
 
-import { formatPrice } from "@/lib/format";
-import type { ComponentCategoryKey, ComponentOption } from "@/lib/pcbuild/types";
-import type { Product } from "@/lib/types";
+import { formatPrice } from "@/legacy/lib/format";
+import type { ComponentCategoryKey, ComponentOption } from "@/legacy/lib/pcbuild/types";
+import type { Product } from "@/legacy/lib/types";
 import { ActiveGlow } from "./ActiveGlow";
 import { ComponentIcon } from "./ComponentIcon";
 

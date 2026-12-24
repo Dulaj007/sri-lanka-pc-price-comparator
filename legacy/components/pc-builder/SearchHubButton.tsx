@@ -4,7 +4,7 @@
 // one action ("search") that all eight blocks feed into, rather than a
 // part of the build itself.
 
-import { HUB_BUTTON_SIZE } from "@/lib/pcbuild/layout";
+import { HUB_BUTTON_SIZE } from "@/legacy/lib/pcbuild/layout";
 
 interface SearchHubButtonProps {
   centerX: number;

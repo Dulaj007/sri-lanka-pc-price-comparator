@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { QuickSearch } from "@/components/QuickSearch";
+import { QuickSearch } from "@/legacy/components/QuickSearch";
 
 export const metadata: Metadata = {
   title: "Quick Search",
