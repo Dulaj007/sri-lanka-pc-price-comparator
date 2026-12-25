@@ -36,7 +36,7 @@ export function SearchForm({ query }: { query: string }) {
         placeholder="Name of a part, for example RTX 5070"
         className="w-full min-w-0 bg-transparent px-3 py-2.5 text-lg outline-none placeholder:text-soft"
       />
-      <button className="rounded-lg bg-ink px-5 py-3 font-bold text-white hover:bg-stock">Search</button>
+      <button className="rounded-lg bg-ink px-5 py-3 font-bold text-sheet hover:bg-stock">Search</button>
     </Form>
   );
 }
@@ -51,7 +51,7 @@ export function QuickSearch({ query }: { query: string }) {
         <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-soft">
           Try
           {examples.map((example) => (
-            <Link key={example} href={`/search?q=${encodeURIComponent(example)}`} className="rounded-lg bg-sheet px-3 py-1.5 font-semibold text-ink hover:bg-marker">{example}</Link>
+            <Link key={example} href={`/search?q=${encodeURIComponent(example)}`} className="rounded-lg bg-sheet px-3 py-1.5 font-semibold text-ink hover:bg-marker hover:text-chip">{example}</Link>
           ))}
         </p>
       )}
@@ -78,7 +78,7 @@ function Results({ query }: { query: string }) {
     .reduce<(typeof listings)[number] | undefined>((low, listing) => (low && low.price <= listing.price ? low : listing), undefined);
   const waiting = !isDone(results);
 
-  const chip = "rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums bg-sheet hover:bg-line aria-pressed:bg-ink aria-pressed:text-white";
+  const chip = "rounded-lg px-3 py-1.5 text-sm font-semibold tabular-nums bg-sheet hover:bg-line aria-pressed:bg-ink aria-pressed:text-sheet";
   const Direction = descending ? ArrowDownWideNarrow : ArrowUpNarrowWide;
 
   return (

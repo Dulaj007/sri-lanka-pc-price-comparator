@@ -36,7 +36,7 @@ export function ShopLink({ listing }: { listing: Listing }) {
       target="_blank"
       rel="noopener noreferrer"
       title={`Open at ${shopName(listing.shop)}`}
-      className="grid size-9 shrink-0 place-items-center rounded-lg text-soft transition-colors hover:bg-ink hover:text-white"
+      className="grid size-9 shrink-0 place-items-center rounded-lg text-soft transition-colors hover:bg-ink hover:text-sheet"
     >
       <ArrowUpRight size={18} aria-hidden />
       <span className="sr-only">Open {listing.title} at {shopName(listing.shop)}</span>

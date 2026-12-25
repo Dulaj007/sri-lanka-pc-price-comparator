@@ -99,7 +99,7 @@ export function Builder() {
           <p className="mb-1.5 text-[0.8125rem] font-semibold text-soft">Start from a ready list</p>
           <div className="flex flex-wrap gap-2">
             {presets.map((preset) => (
-              <button key={preset.name} title={preset.detail} onClick={() => loadPreset(preset)} className="rounded-lg bg-sheet px-3.5 py-2 text-sm font-semibold hover:bg-marker">
+              <button key={preset.name} title={preset.detail} onClick={() => loadPreset(preset)} className="rounded-lg bg-sheet px-3.5 py-2 text-sm font-semibold hover:bg-marker hover:text-chip">
                 {preset.name}
               </button>
             ))}
@@ -171,7 +171,7 @@ export function Builder() {
             onStrategy={chooseStrategy}
             onOpen={show}
           />
-          <a href="#list" className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-between rounded-xl bg-chip px-4 py-3 text-white shadow-xl md:hidden">
+          <a href="#list" className="fixed inset-x-3 bottom-3 z-20 flex items-center justify-between rounded-xl bg-chip px-4 py-3 text-white shadow-xl ring-1 ring-white/15 md:hidden">
             <span className="text-sm text-chip-soft">{state}</span>
             <span className="text-lg font-extrabold text-marker tabular-nums">{sum}</span>
           </a>

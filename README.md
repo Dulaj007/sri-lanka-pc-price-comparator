@@ -17,10 +17,13 @@ same time, only offers parts that fit together, and adds everything up.
 - **Easy to share:** the build is stored in the address. Copy the list, send it with WhatsApp, or save it for Excel.
 - **Careful with bad data:** used parts, laptops, complete PCs and obvious typing mistakes are not picked.
 - **Quick search:** one part, all offers, with filters for kind and stock.
+- **Light and dark:** the site follows your browser. The button in the header changes it, and your choice is remembered.
 
 | Shopping list | Search for one part |
 | --- | --- |
 | ![Shopping list with three ways to buy and a total](docs/images/list.webp) | ![Search results for Ryzen 7, sorted by price](docs/images/search.webp) |
+
+![The same page in the light and the dark theme](docs/images/dark.webp)
 
 On phones the board turns into a list, and the total stays in view:
 
@@ -63,7 +66,7 @@ Then open http://localhost:3000.
 | `npm run build` | Builds the site |
 | `npm run lint` | Checks the code style |
 | `npm run typecheck` | Checks the types |
-| `npm test` | Tests titles, compatibility, `robots.txt` rules and traces |
+| `npm test` | Tests titles, compatibility, `robots.txt` rules, traces, and the themes with their contrast |
 
 If you host it yourself, set `NEXT_PUBLIC_SITE_URL` to your address. It is used for link previews and the sitemap.
 
@@ -100,6 +103,7 @@ asked. A listing looks like this:
 | [lib/listing.ts](lib/listing.ts) | Reads kind, socket, memory, size and warranty from a title |
 | [lib/parts.ts](lib/parts.ts), [lib/build.ts](lib/build.ts) | Choices, what fits together, and how offers are picked |
 | [components/build](components/build) | The board and the shopping list |
+| [lib/theme.ts](lib/theme.ts), [app/globals.css](app/globals.css) | The light and the dark theme |
 | [tests](tests) | Real titles from the shops that were difficult to read |
 
 ### Add a shop

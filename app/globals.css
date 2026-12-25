@@ -1,19 +1,32 @@
 @import "tailwindcss";
 
+/* For the few styles that differ by more than a colour */
+@custom-variant dark {
+  :root[data-theme="dark"] & {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) & {
+      @slot;
+    }
+  }
+}
+
 /*
- * Two materials: a circuit board for building, and a white price list for comparing.
+ * Two materials: a circuit board for building, and a price list for comparing.
  * Marker yellow is kept for the best price and for the total.
+ * The list is white by day and dark by night. The board looks the same in both.
  */
 @theme {
-  --color-page: #eceeea;
-  --color-sheet: #ffffff;
-  --color-ink: #13201a;
-  --color-soft: #53635a;
-  --color-line: #d5dbd5;
-  --color-tint: #f4f6f3;
+  --color-page: light-dark(#eceeea, #0e1310);
+  --color-sheet: light-dark(#ffffff, #19211c);
+  --color-ink: light-dark(#13201a, #e9efea);
+  --color-soft: light-dark(#53635a, #a2b1a7);
+  --color-line: light-dark(#d5dbd5, #334039);
+  --color-tint: light-dark(#f4f6f3, #222c26);
+  --color-stock: light-dark(#0a7245, #62d6a2);
+  --color-danger: light-dark(#b3261e, #ff9d92);
   --color-marker: #ffe34d;
-  --color-stock: #0a7245;
-  --color-danger: #b3261e;
 
   --color-board: #0b3f2e;
   --color-mask: #0f4d39;
@@ -34,6 +47,23 @@
 @keyframes swipe {
   from {
     background-size: 0% 62%;
+  }
+}
+
+/* The system decides, until the visitor presses the button in the header (lib/theme.ts) */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+@media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
   }
 }
 
@@ -66,9 +96,11 @@ body {
   font-stretch: 112%;
 }
 
-/* A stroke of a text marker behind the best price */
+/* A stroke of a text marker behind the best price. At night the ink of the marker glows. */
 @utility marked {
-  background: linear-gradient(100deg, transparent 1%, var(--color-marker) 3% 97%, transparent 99%) 0 58% / 100% 62% no-repeat;
+  --stroke: light-dark(var(--color-marker), rgb(255 227 77 / 0.17));
+  color: light-dark(var(--color-ink), var(--color-marker));
+  background: linear-gradient(100deg, transparent 1%, var(--stroke) 3% 97%, transparent 99%) 0 58% / 100% 62% no-repeat;
   padding-inline: 0.35em;
   margin-inline: -0.35em;
   animation: swipe 0.6s cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -107,6 +139,24 @@ body {
 }
 .chip::after {
   left: 100%;
+}
+
+/* A new theme spreads over the page from the button */
+@keyframes spread {
+  from {
+    clip-path: circle(0 at var(--from));
+  }
+  to {
+    clip-path: circle(150vmax at var(--from));
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: spread 0.6s ease-in;
 }
 
 @media (prefers-reduced-motion: reduce) {

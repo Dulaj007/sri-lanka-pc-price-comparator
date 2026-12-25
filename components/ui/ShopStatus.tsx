@@ -47,7 +47,7 @@ export function ShopStatus({ prices, words, results = [] }: Props) {
         </a>
       ))}
       {failed && (
-        <button onClick={() => retry(prices)} className="flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 font-semibold text-white">
+        <button onClick={() => retry(prices)} className="flex items-center gap-1 rounded-full bg-ink px-2.5 py-1 font-semibold text-sheet">
           <RotateCw size={12} aria-hidden /> Try again
         </button>
       )}
